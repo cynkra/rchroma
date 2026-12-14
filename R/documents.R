@@ -42,14 +42,16 @@ add_documents <- function(
   )
 
   body <- list(
-    documents = documents,
-    ids = ids,
-    metadatas = metadatas,
-    embeddings = embeddings,
-    uris = uris
+    documents = as_json_array(documents),
+    ids = as_json_array(ids),
+    metadatas = as_metadatas(metadatas),
+    embeddings = as_embeddings(embeddings),
+    uris = as_json_array(uris)
   )
 
+  # ChromaDB < 1.0 returns `true`, ChromaDB >= 1.0 an empty object
   make_request(client$req, endpoint, body = body, method = "POST")
+  TRUE
 }
 
 #' Update Documents in a Collection
@@ -93,16 +95,11 @@ update_documents <- function(
     "/update"
   )
 
-  # Ensure ids is a list
-  if (is.character(ids)) {
-    ids <- as.list(ids)
-  }
-
   body <- list(
-    ids = ids,
-    documents = documents,
-    metadatas = metadatas,
-    embeddings = embeddings
+    ids = as_json_array(ids),
+    documents = as_json_array(documents),
+    metadatas = as_metadatas(metadatas),
+    embeddings = as_embeddings(embeddings)
   )
   resp <- make_request(client$req, endpoint, body = body, method = "POST")
   invisible(NULL)
@@ -165,6 +162,8 @@ delete_documents <- function(
 #' @param ids Vector of unique IDs for the documents
 #' @param embeddings Optional pre-computed embeddings
 #' @param uris Optional vector of URIs associated with the documents
+#' @param tenant The tenant name (default: "default")
+#' @param database The database name (default: "default")
 #'
 #' @return Response from the API
 #' @export
@@ -175,22 +174,38 @@ upsert_documents <- function(
   metadatas = NULL,
   ids = NULL,
   embeddings = NULL,
-  uris = NULL
+  uris = NULL,
+  tenant = "default_tenant",
+  database = "default_database"
 ) {
-  endpoint <- paste0("/collections/", collection_name, "/upsert")
+  collection <- get_collection(
+    client,
+    collection_name,
+    tenant = tenant,
+    database = database
+  )
+
+  endpoint <- paste0(
+    "/tenants/",
+    tenant,
+    "/databases/",
+    database,
+    "/collections/",
+    collection$id,
+    "/upsert"
+  )
 
   if (is.null(ids)) {
     ids <- paste0("id_", seq_along(documents))
   }
 
   body <- list(
-    documents = documents,
-    ids = ids
+    documents = as_json_array(documents),
+    ids = as_json_array(ids),
+    metadatas = as_metadatas(metadatas),
+    embeddings = as_embeddings(embeddings),
+    uris = as_json_array(uris)
   )
-
-  if (!is.null(metadatas)) body$metadatas <- metadatas
-  if (!is.null(embeddings)) body$embeddings <- embeddings
-  if (!is.null(uris)) body$uris <- uris
 
   make_request(client$req, endpoint, body = body, method = "POST")
 }

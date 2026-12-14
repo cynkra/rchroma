@@ -30,8 +30,8 @@ query(
 \item{where_document}{Optional document-based filtering conditions}
 
 \item{include}{Optional vector of what to include in results. Possible values:
-"documents", "embeddings", "metadatas", "distances", "uris", "data"
-(default: c("documents", "metadatas", "distances"))}
+"documents", "embeddings", "metadatas", "distances", "uris", and, for
+ChromaDB < 1.0 only, "data" (default: c("documents", "metadatas", "distances"))}
 
 \item{tenant}{The tenant name (default: "default")}
 

@@ -9,7 +9,7 @@ chroma_docker_run(
   volume_host_dir = "./chroma",
   is_persistent = TRUE,
   anonymized_telemetry = FALSE,
-  version = "0.6.3",
+  version = "1.5.9",
   container_name = "chromadb"
 )
 }
@@ -22,7 +22,8 @@ chroma_docker_run(
 
 \item{anonymized_telemetry}{Logical; whether to enable anonymous telemetry. Defaults to \code{FALSE}.}
 
-\item{version}{A string specifying the version of the ChromDB Docker image. Default is \code{"0.6.3"}.}
+\item{version}{A string specifying the version of the ChromaDB Docker image. Default is \code{"1.5.9"}.
+Versions before 1.0 are still supported.}
 
 \item{container_name}{A string specifying the name for the Docker container. Default is \code{"chromadb"}.}
 }

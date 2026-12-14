@@ -7,8 +7,8 @@
 #' @param where Optional filtering conditions
 #' @param where_document Optional document-based filtering conditions
 #' @param include Optional vector of what to include in results. Possible values:
-#'   "documents", "embeddings", "metadatas", "distances", "uris", "data"
-#'   (default: c("documents", "metadatas", "distances"))
+#'   "documents", "embeddings", "metadatas", "distances", "uris", and, for
+#'   ChromaDB < 1.0 only, "data" (default: c("documents", "metadatas", "distances"))
 #' @param tenant The tenant name (default: "default")
 #' @param database The database name (default: "default")
 #'
@@ -72,7 +72,7 @@ query <- function(
   }
 
   body <- list(
-    query_embeddings = query_embeddings,
+    query_embeddings = as_embeddings(query_embeddings),
     n_results = n_results,
     include = include,
     where = where,
