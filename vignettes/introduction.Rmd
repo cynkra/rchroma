@@ -68,6 +68,8 @@ get_collection(client, "my_collection")
 
 Documents are the basic unit of data in ChromaDB. Each document consists of text content and its associated embedding:
 
+Since version 1.0, the ChromaDB server no longer computes embeddings, so `add_documents()` and `upsert_documents()` need the `embeddings` argument. Compute them with an embedding model of your choice before adding documents.
+
 ```{r eval=FALSE}
 # Add documents with embeddings
 docs <- c(
