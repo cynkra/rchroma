@@ -1,0 +1,105 @@
+# Runs the test suite against real ChromaDB servers. The tests skip
+# themselves unless NOT_CRAN is "true", so R-CMD-check.yaml does not run them.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # weekly, to catch breaking changes in new ChromaDB releases
+    - cron: '0 6 * * 1'
+
+name: live-tests.yaml
+
+permissions: read-all
+
+jobs:
+  live-tests:
+    runs-on: ubuntu-latest
+
+    name: ChromaDB ${{ matrix.chroma }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        chroma: ['1.5.9', 'latest', '0.6.3']
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: true
+
+    services:
+      chroma:
+        image: chromadb/chroma:${{ matrix.chroma }}
+        ports:
+          - 8000:8000
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::testthat, local::.
+          needs: check
+
+      - name: Wait for ChromaDB
+        run: |
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:8000/api/v2/version && exit 0
+            sleep 2
+          done
+          echo "ChromaDB did not start" && exit 1
+
+      - name: Run tests
+        run: |
+          testthat::test_local(stop_on_failure = TRUE, reporter = c("summary", "fail"))
+        shell: Rscript {0}
+
+  docker-helpers:
+    runs-on: ubuntu-latest
+
+    name: chroma_docker_run()
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: local::.
+          needs: check
+
+      - name: Start, persist and stop the default container
+        run: |
+          library(rchroma)
+          wait_for_server <- function() {
+            for (i in 1:30) {
+              ok <- tryCatch({chroma_connect(); TRUE}, error = function(e) FALSE)
+              if (ok) return(invisible(TRUE))
+              Sys.sleep(2)
+            }
+            stop("ChromaDB did not start")
+          }
+          dir <- file.path(tempdir(), "chroma")
+          chroma_docker_run(volume_host_dir = dir)
+          stopifnot(chroma_docker_running())
+          wait_for_server()
+          client <- chroma_connect()
+          print(version(client))
+          create_collection(client, "persisted")
+          chroma_docker_stop()
+          Sys.sleep(2)
+          stopifnot(!chroma_docker_running())
+
+          # data must survive a restart with the same volume
+          chroma_docker_run(volume_host_dir = dir)
+          wait_for_server()
+          stopifnot(get_collection(chroma_connect(), "persisted")$name == "persisted")
+          chroma_docker_stop()
+        shell: Rscript {0}
