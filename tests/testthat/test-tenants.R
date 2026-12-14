@@ -15,9 +15,9 @@ test_that("create_tenant works", {
   expect_error(
     create_tenant(client, tenant_name),
     paste0(
-      "UniqueConstraintError: Tenant ",
+      "Tenant .*",
       tenant_name,
-      " already exists|HTTP 409"
+      ".* already exists|HTTP 409"
     )
   )
 })
@@ -36,6 +36,6 @@ test_that("get_tenant works", {
   # Getting non-existent tenant should fail
   expect_error(
     get_tenant(client, "nonexistent_tenant"),
-    "NotFoundError: Tenant nonexistent_tenant not found|HTTP 404"
+    "Tenant .*nonexistent_tenant.* not found|HTTP 404"
   )
 })

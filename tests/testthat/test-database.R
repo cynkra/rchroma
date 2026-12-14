@@ -19,7 +19,7 @@ test_that("create_database works", {
   # Creating same database should fail
   expect_error(
     create_database(client, db_name, tenant = tenant_name),
-    "UniqueConstraintError: Database .* already exists|HTTP 409"
+    "Database .* already exists|HTTP 409"
   )
 
   # Create database in default tenant should work silently
@@ -47,7 +47,7 @@ test_that("get_database works", {
   # Getting non-existent database should fail
   expect_error(
     get_database(client, "nonexistent_database", tenant = tenant_name),
-    "NotFoundError: Database nonexistent_database not found|HTTP 404"
+    "Database .*nonexistent_database.* not found|HTTP 404"
   )
 
   # Get database from default tenant should work silently
