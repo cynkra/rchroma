@@ -1,3 +1,23 @@
+# Live tests need NOT_CRAN=true and a ChromaDB server on localhost:8000. They
+# are skipped otherwise, unless RCHROMA_REQUIRE_SERVER=true, which turns a
+# missing server into an error (used in CI jobs that start one).
+chroma_tests_enabled <- function() {
+  if (!identical(Sys.getenv("NOT_CRAN"), "true")) {
+    return(FALSE)
+  }
+  up <- tryCatch(
+    {
+      chroma_connect()
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+  if (!up && identical(Sys.getenv("RCHROMA_REQUIRE_SERVER"), "true")) {
+    stop("RCHROMA_REQUIRE_SERVER is true but no ChromaDB server is reachable")
+  }
+  up
+}
+
 # Helper function to ensure test environment is clean
 cleanup_collections <- function(client) {
   message("Starting cleanup of collections...")

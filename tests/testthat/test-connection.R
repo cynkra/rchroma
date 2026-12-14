@@ -1,4 +1,4 @@
-if (!identical(Sys.getenv("NOT_CRAN"), "true")) return()
+skip_if_not(chroma_tests_enabled(), "needs NOT_CRAN=true and a ChromaDB server")
 test_that("chroma_connect works", {
   client <- chroma_connect()
   expect_s3_class(client, "chroma_client")

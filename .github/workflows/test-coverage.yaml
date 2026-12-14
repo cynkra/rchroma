@@ -16,6 +16,7 @@ jobs:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       # run the live tests, which need a ChromaDB server
       NOT_CRAN: true
+      RCHROMA_REQUIRE_SERVER: true
 
     services:
       chroma:

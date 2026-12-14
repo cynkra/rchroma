@@ -1,5 +1,4 @@
-if (!identical(Sys.getenv("NOT_CRAN"), "true")) return()
-source("helper.R")
+skip_if_not(chroma_tests_enabled(), "needs NOT_CRAN=true and a ChromaDB server")
 
 test_that("query works", {
   client <- chroma_connect()

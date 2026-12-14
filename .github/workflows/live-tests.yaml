@@ -1,5 +1,5 @@
-# Runs the test suite against real ChromaDB servers. The tests skip
-# themselves unless NOT_CRAN is "true", so R-CMD-check.yaml does not run them.
+# Runs the test suite against real ChromaDB servers. The tests skip themselves
+# when no server is reachable, which is the case in R-CMD-check.yaml.
 on:
   push:
     branches: [main, master]
@@ -27,6 +27,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       NOT_CRAN: true
+      RCHROMA_REQUIRE_SERVER: true
 
     services:
       chroma:
