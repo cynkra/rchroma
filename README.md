@@ -14,7 +14,7 @@ storing and querying embeddings.
 
 ## Installation
 
-You can isntall rchroma from CRAN:
+You can install rchroma from CRAN:
 
 ``` r
 install.packages("rchroma")
