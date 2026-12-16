@@ -44,13 +44,19 @@ create_collection <- function(
           paste(valid_spaces, collapse = ", ")
         )
       }
-      body$configuration <- list(
-        hnsw_configuration = list(
-          space = configuration$hnsw,
-          `_type` = "HNSWConfigurationInternal"
-        ),
-        `_type` = "CollectionConfigurationInternal"
-      )
+      if (server_major_version(client) >= 1) {
+        body$configuration <- list(
+          hnsw = list(space = configuration$hnsw_space)
+        )
+      } else {
+        body$configuration <- list(
+          hnsw_configuration = list(
+            space = configuration$hnsw_space,
+            `_type` = "HNSWConfigurationInternal"
+          ),
+          `_type` = "CollectionConfigurationInternal"
+        )
+      }
     } else {
       body$configuration <- configuration
     }

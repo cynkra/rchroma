@@ -1,5 +1,4 @@
-if (!identical(Sys.getenv("NOT_CRAN"), "true")) return()
-source("helper.R")
+skip_if_not(chroma_tests_enabled(), "needs NOT_CRAN=true and a ChromaDB server")
 
 test_that("create_collection works", {
   client <- chroma_connect()
@@ -28,7 +27,13 @@ test_that("create_collection works", {
     configuration = config
   )
   expect_type(collection, "list")
-  expect_equal(collection$configuration_json$hnsw_configuration$space, "cosine")
+  config_json <- collection$configuration_json
+  space <- if (!is.null(config_json$hnsw)) {
+    config_json$hnsw$space # ChromaDB >= 1.0
+  } else {
+    config_json$hnsw_configuration$space
+  }
+  expect_equal(space, "cosine")
 
   # Test get_or_create parameter
   collection_name4 <- paste0("test_collection4_", test_id)
@@ -43,7 +48,7 @@ test_that("create_collection works", {
   # Test error on duplicate collection without get_or_create
   expect_error(
     create_collection(client, collection_name4),
-    "UniqueConstraintError|HTTP 409"
+    "UniqueConstraintError|already exists|HTTP 409"
   )
 })
 

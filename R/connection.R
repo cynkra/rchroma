@@ -20,7 +20,8 @@ docker_available <- function() {
 #' @param volume_host_dir A string specifying the host directory to persist data.
 #' @param is_persistent Logical; whether to enable persistence. Defaults to `TRUE`.
 #' @param anonymized_telemetry Logical; whether to enable anonymous telemetry. Defaults to `FALSE`.
-#' @param version A string specifying the version of the ChromDB Docker image. Default is `"0.6.3"`.
+#' @param version A string specifying the version of the ChromaDB Docker image. Default is `"1.5.9"`.
+#'   Versions before 1.0 are still supported.
 #' @param container_name A string specifying the name for the Docker container. Default is `"chromadb"`.
 #'
 #' @return Invisibly returns `TRUE` if the container is already running or started successfully.
@@ -31,13 +32,15 @@ chroma_docker_run <- function(
   volume_host_dir = "./chroma",
   is_persistent = TRUE,
   anonymized_telemetry = FALSE,
-  version = "0.6.3",
+  version = "1.5.9",
   container_name = "chromadb"
 ) {
   docker_available()
   port <- glue::glue("{port}:{port}")
   image <- glue::glue("chromadb/chroma:{version}")
-  persist_directory <- "/chroma/chroma"
+  # ChromaDB >= 1.0 images store data in /data, older ones in /chroma/chroma
+  major <- suppressWarnings(as.integer(sub("\\..*$", "", version)))
+  persist_directory <- if (is.na(major) || major >= 1) "/data" else "/chroma/chroma"
 
   is_running <- chroma_docker_running(container_name)
 

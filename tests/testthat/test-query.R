@@ -1,5 +1,4 @@
-if (!identical(Sys.getenv("NOT_CRAN"), "true")) return()
-source("helper.R")
+skip_if_not(chroma_tests_enabled(), "needs NOT_CRAN=true and a ChromaDB server")
 
 test_that("query works", {
   client <- chroma_connect()
@@ -44,7 +43,7 @@ test_that("query works", {
       "nonexistent_collection",
       query_embeddings = list(c(1.0, 0.0, 0.0))
     ),
-    "Collection nonexistent_collection does not exist|HTTP 400"
+    "Collection .*nonexistent_collection.* does not exist|HTTP 40[04]"
   )
 })
 
@@ -135,6 +134,10 @@ test_that("query include parameter works", {
     c("uris", "data"),
     c("documents", "embeddings", "metadatas", "distances", "uris", "data")
   )
+  # "data" was removed from the include options in ChromaDB 1.0
+  if (chroma_major() >= 1) {
+    includes <- lapply(includes, setdiff, "data")
+  }
 
   for (include in includes) {
     result <- query(
@@ -155,6 +158,6 @@ test_that("query include parameter works", {
       query_embeddings = list(c(1.0, 0.0)),
       include = c("invalid")
     ),
-    "Input should be 'documents', 'embeddings'|HTTP"
+    "Input should be 'documents', 'embeddings'|unknown variant|HTTP"
   )
 })

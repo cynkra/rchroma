@@ -11,7 +11,9 @@ upsert_documents(
   metadatas = NULL,
   ids = NULL,
   embeddings = NULL,
-  uris = NULL
+  uris = NULL,
+  tenant = "default_tenant",
+  database = "default_database"
 )
 }
 \arguments{
@@ -28,6 +30,10 @@ upsert_documents(
 \item{embeddings}{Optional pre-computed embeddings}
 
 \item{uris}{Optional vector of URIs associated with the documents}
+
+\item{tenant}{The tenant name (default: "default")}
+
+\item{database}{The database name (default: "default")}
 }
 \value{
 Response from the API
