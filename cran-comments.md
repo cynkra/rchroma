@@ -12,8 +12,9 @@ fixes bugs that also affected older servers:
 ## Test environments
 
 * local macOS (aarch64), R 4.5.3
-* GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release,
-  oldrel-1)
+* GitHub Actions macOS (aarch64), R 4.6.2
+* GitHub Actions Windows, R 4.6.2
+* GitHub Actions Ubuntu 26.04, R-devel (2026-12-15 r91103), R 4.6.2 and R 4.5.3
 
 ## R CMD check results
 
