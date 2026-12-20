@@ -1,6 +1,6 @@
 # Changelog
 
-## rchroma (development version)
+## rchroma 0.3.0
 
 - Support ChromaDB 1.x.
   [`chroma_docker_run()`](https://cynkra.github.io/rchroma/reference/chroma_docker_run.md)
@@ -20,7 +20,8 @@
 - [`add_documents()`](https://cynkra.github.io/rchroma/reference/add_documents.md)
   returns `TRUE` on 1.x servers too, and explains that embeddings are
   required when they are missing.
-- CI runs the live tests against ChromaDB 1.5.9 and 0.6.3.
+- The live tests run in CI against ChromaDB 1.5.9, the latest release
+  and 0.6.3.
 
 ## rchroma 0.2.0
 
