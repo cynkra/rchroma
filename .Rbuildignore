@@ -9,5 +9,8 @@
 ^inst/WORDLIST$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
-_pkgdown.yml
-chroma/
+^_pkgdown\.yml$
+^chroma$
+^.*\.duckdb$
+^.*\.duckdb\.wal$
+^ragnar_bench\.R$
